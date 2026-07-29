@@ -61,7 +61,7 @@ const updateRules = [
 ];
 
 router.get("/", listQuery, asyncHandler(testimonialController.listTestimonials));
-router.get("/:id", asyncHandler(authenticateAdmin), mongoIdParam, asyncHandler(testimonialController.getTestimonial));
+router.get("/:id", mongoIdParam, asyncHandler(testimonialController.getTestimonial));
 router.post("/", createRules, asyncHandler(testimonialController.createTestimonial));
 router.patch("/:id", asyncHandler(authenticateAdmin), mongoIdParam, updateRules, asyncHandler(testimonialController.updateTestimonial));
 router.delete("/:id", asyncHandler(authenticateAdmin), mongoIdParam, asyncHandler(testimonialController.deleteTestimonial));
