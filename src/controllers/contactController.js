@@ -67,7 +67,8 @@ export async function createContact(req, res) {
     to: doc.email,
     subject: `We received your message — ${config.mail.fromName}`,
     html: autoReplyHtml({ name: doc.name, message: doc.message }),
-    replyTo: config.mail.fromAddress,
+    replyTo: config.mail.replyTo,
+    idempotencyKey: `contacts/${doc.id || doc._id}/auto-reply`,
   }).catch(() => {});
 
   res.status(201).json(doc);
@@ -104,7 +105,7 @@ export async function replyToContact(req, res) {
       replyBody,
       originalMessage: doc.message,
     }),
-    replyTo: config.mail.fromAddress,
+    replyTo: config.mail.replyTo,
   });
 
   if (!result.success) {
