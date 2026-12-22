@@ -12,6 +12,28 @@ export function parseOrigins(raw, production = process.env.NODE_ENV === "product
   return [...new Set(origins)];
 }
 
+export function readMailConfig(env = process.env) {
+  const resendApiKey = env.RESEND_API_KEY?.trim() || "";
+  const provider = (env.MAIL_PROVIDER?.trim() ||
+    (resendApiKey || env.RENDER === "true" ? "resend" : "smtp")).toLowerCase();
+  const port = Number(env.MAIL_PORT || 587);
+  const fromAddress = env.MAIL_FROM_ADDRESS?.trim() || "";
+  return {
+    provider,
+    resendApiKey,
+    host: env.MAIL_HOST?.trim(),
+    port,
+    secure: env.MAIL_SECURE === undefined || env.MAIL_SECURE === ""
+      ? port === 465
+      : env.MAIL_SECURE.toLowerCase() === "true",
+    user: env.MAIL_USER,
+    pass: env.MAIL_PASS,
+    fromName: env.MAIL_FROM_NAME?.trim() || "Aksh Systems",
+    fromAddress,
+    replyTo: env.MAIL_REPLY_TO?.trim() || fromAddress,
+  };
+}
+
 export const config = {
   port: Number(process.env.PORT || 3001),
   nodeEnv: process.env.NODE_ENV || "development",
@@ -25,15 +47,7 @@ export const config = {
   jwtSecret: process.env.JWT_SECRET,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || "7d",
   bcryptRounds: Number(process.env.BCRYPT_ROUNDS || 12),
-  mail: {
-    host: process.env.MAIL_HOST,
-    port: Number(process.env.MAIL_PORT),
-    secure: String(process.env.MAIL_SECURE || "false").toLowerCase() === "true",
-    user: process.env.MAIL_USER,
-    pass: process.env.MAIL_PASS,
-    fromName: process.env.MAIL_FROM_NAME,
-    fromAddress: process.env.MAIL_FROM_ADDRESS,
-  },
+  mail: readMailConfig(),
 };
 
 export function assertAuthEnv() {
