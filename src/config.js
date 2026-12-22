@@ -1,9 +1,15 @@
-function parseOrigins(raw) {
-  if (!raw) return ["http://localhost:5173"];
-  return raw
+export function parseOrigins(raw, production = process.env.NODE_ENV === "production") {
+  const origins = (raw || "")
     .split(",")
     .map((origin) => origin.trim().replace(/\/+$/, ""))
     .filter(Boolean);
+  // Both verified company domains must work, even if only one is configured.
+  const companyOrigins = ["https://akshsystems.com", "https://www.akshsystems.com"];
+  if (production || companyOrigins.some((origin) => origins.includes(origin))) {
+    origins.push(...companyOrigins);
+  }
+  if (!origins.length && !production) origins.push("http://localhost:5173");
+  return [...new Set(origins)];
 }
 
 export const config = {
