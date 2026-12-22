@@ -32,7 +32,7 @@ apiRouter.get("/ready", asyncHandler(async (_req, res) => {
   return res.status(200).json({
     status: "ok",
     database: "reachable",
-    email: { configured: !mailConfigurationError(config.mail) },
+    email: { transport: "smtp", configured: !mailConfigurationError(config.mail) },
   });
 }));
 

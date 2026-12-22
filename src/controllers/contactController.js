@@ -62,14 +62,16 @@ export async function createContact(req, res) {
 
   const doc = normalizeRecord(data);
 
-  // Fire-and-forget auto-reply
+  // This is a persistent Express server. Save and acknowledge the enquiry
+  // even when SMTP is temporarily unavailable; do not wait for a mail timeout.
   sendMail({
     to: doc.email,
     subject: `We received your message — ${config.mail.fromName}`,
     html: autoReplyHtml({ name: doc.name, message: doc.message }),
     replyTo: config.mail.replyTo,
-    idempotencyKey: `contacts/${doc.id || doc._id}/auto-reply`,
-  }).catch(() => {});
+  }).catch((error) => {
+    console.error("[mailer] Acknowledgement could not be attempted:", error.name);
+  });
 
   res.status(201).json(doc);
 }
