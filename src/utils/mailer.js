@@ -22,7 +22,7 @@ function getTransporter() {
 
   _transporter = nodemailer.createTransport({
     host: config.mail.host,
-    port: config.mail.port,
+    port: config.mail.port || 587,
     secure: config.mail.secure,
     auth: { user, pass },
   });
