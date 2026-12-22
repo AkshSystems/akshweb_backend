@@ -62,16 +62,19 @@ export async function createContact(req, res) {
 
   const doc = normalizeRecord(data);
 
-  // Fire-and-forget auto-reply
-  sendMail({
+  // Await the send so serverless platforms do not suspend SMTP mid-flight.
+  // An email failure must never discard or misreport an already saved enquiry.
+  const emailResult = await sendMail({
     to: doc.email,
     subject: `We received your message — ${config.mail.fromName}`,
     html: autoReplyHtml({ name: doc.name, message: doc.message }),
     replyTo: config.mail.replyTo,
-    idempotencyKey: `contacts/${doc.id || doc._id}/auto-reply`,
-  }).catch(() => {});
+  }).catch(() => ({ success: false }));
 
-  res.status(201).json(doc);
+  res.status(201).json({
+    ...doc,
+    acknowledgement: emailResult.success ? "accepted" : "not_confirmed",
+  });
 }
 
 export async function replyToContact(req, res) {
