@@ -62,19 +62,18 @@ export async function createContact(req, res) {
 
   const doc = normalizeRecord(data);
 
-  // Await the send so serverless platforms do not suspend SMTP mid-flight.
-  // An email failure must never discard or misreport an already saved enquiry.
-  const emailResult = await sendMail({
+  // This is a persistent Express server. Save and acknowledge the enquiry
+  // even when SMTP is temporarily unavailable; do not wait for a mail timeout.
+  sendMail({
     to: doc.email,
     subject: `We received your message — ${config.mail.fromName}`,
     html: autoReplyHtml({ name: doc.name, message: doc.message }),
     replyTo: config.mail.replyTo,
-  }).catch(() => ({ success: false }));
-
-  res.status(201).json({
-    ...doc,
-    acknowledgement: emailResult.success ? "accepted" : "not_confirmed",
+  }).catch((error) => {
+    console.error("[mailer] Acknowledgement could not be attempted:", error.name);
   });
+
+  res.status(201).json(doc);
 }
 
 export async function replyToContact(req, res) {
