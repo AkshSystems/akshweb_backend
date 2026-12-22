@@ -13,19 +13,15 @@ export function parseOrigins(raw, production = process.env.NODE_ENV === "product
 }
 
 export function readMailConfig(env = process.env) {
-  const resendApiKey = env.RESEND_API_KEY?.trim() || "";
-  const provider = (env.MAIL_PROVIDER?.trim() ||
-    (resendApiKey || env.RENDER === "true" ? "resend" : "smtp")).toLowerCase();
   const port = Number(env.MAIL_PORT || 587);
   const fromAddress = env.MAIL_FROM_ADDRESS?.trim() || "";
   return {
-    provider,
-    resendApiKey,
+    provider: "smtp",
     host: env.MAIL_HOST?.trim(),
     port,
     secure: env.MAIL_SECURE === undefined || env.MAIL_SECURE === ""
       ? port === 465
-      : env.MAIL_SECURE.toLowerCase() === "true",
+      : env.MAIL_SECURE.trim().toLowerCase() === "true",
     user: env.MAIL_USER,
     pass: env.MAIL_PASS,
     fromName: env.MAIL_FROM_NAME?.trim() || "Aksh Systems",
