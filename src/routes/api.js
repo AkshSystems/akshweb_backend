@@ -1,4 +1,6 @@
 import { Router } from "express";
+import { config } from "../config.js";
+import { mailConfigurationError } from "../utils/mailTransport.js";
 import { supabase } from "../db/supabase.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { authRoutes } from "./authRoutes.js";
@@ -26,7 +28,12 @@ apiRouter.get("/ready", asyncHandler(async (_req, res) => {
     console.error("Database readiness check failed", { code: error.code || "unknown" });
     return res.status(503).json({ status: "unavailable", database: "unavailable" });
   }
-  return res.status(200).json({ status: "ok", database: "reachable" });
+  // Configuration is not proof of delivery; no credentials or addresses are exposed.
+  return res.status(200).json({
+    status: "ok",
+    database: "reachable",
+    email: { configured: !mailConfigurationError(config.mail) },
+  });
 }));
 
 apiRouter.use("/auth", authRoutes);
