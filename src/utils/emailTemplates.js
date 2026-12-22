@@ -1,7 +1,7 @@
 import { config } from "../config.js";
 
 const brand = config.mail.fromName || "Aksh Systems";
-const replyAddr = config.mail.fromAddress || "";
+const replyAddr = config.mail.replyTo || config.mail.fromAddress || "";
 
 const base = (bodyHtml) => `
 <!DOCTYPE html>
